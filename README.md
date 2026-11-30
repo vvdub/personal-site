@@ -9,7 +9,7 @@ My personal site: one screen, one name, set like a letterpress proof that never 
 ## What's in it
 
 - **An intro that lands.** A short warp through stars and corrupted code fragments, then a hard cut to paper. The name itself turns to ink and flies to exactly where the page's heading sits, so the handoff is one continuous object rather than a cut. It plays once per session; the logo replays it.
-- **A soundtrack with no audio files.** Replaying the intro plays about three seconds of dub techno synthesised live with the Web Audio API: a round kick, one minor-seventh chord stab in a tape-style echo, all behind a low-pass filter that opens like a club door. See [`sound.ts`](personal-site/src/helpers/sound.ts).
+- **A soundtrack with no audio files.** Replaying the intro plays a few seconds of music synthesised live with the Web Audio API, somewhere between The Cure and a Berlin club: a four-on-the-floor kick under a driving picked bass, a chorused plucked-string guitar figure (Karplus–Strong), a string-machine pad and a big reverb. See [`sound.ts`](personal-site/src/helpers/sound.ts).
 - **Misregistered print.** Magenta and cyan plates sit behind the ink. They lean with the cursor on a spring, and every so often slip out of register for a quarter of a second.
 - **A night edition.** Between 19:00 and 06:00 by the visitor's own clock the page prints as its negative. The footer switches it by hand.
 - **Keyboard first.** `L` `G` `M` open the links, `R` replays the intro, `E` flips the edition.
