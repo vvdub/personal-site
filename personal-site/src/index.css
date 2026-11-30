@@ -1,3 +1,66 @@
+/* Fonts are self-hosted (SIL Open Font License) so the name never waits on
+   a third party. Bebas Neue is preloaded in index.html. */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/bebas-neue.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/space-mono.woff2') format('woff2');
+}
+
+/* Registered so switching edition cross-fades instead of snapping */
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8e4dc;
+}
+
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0a0a0a;
+}
+
+/* Day edition: ink on paper */
+:root {
+  --paper: #e8e4dc;
+  --paper-target: #e8e4dc; /* un-animated copy, read by JS for theme-color */
+  --ink: #0a0a0a;
+  --muted: #999;
+  --plate-a: #e6007e;
+  --plate-b: #0092d0;
+  --plate-blend: multiply;
+  --flash: #fff;
+  --grain-opacity: 0.4;
+  --grain-filter: none;
+  color-scheme: light;
+  transition: --paper 0.6s ease, --ink 0.6s ease;
+}
+
+/* Night edition: the negative. Plates switch to light (red/blue, screened)
+   the way the intro prints them on black. */
+:root[data-edition='night'] {
+  --paper: #0a0a0a;
+  --paper-target: #0a0a0a;
+  --ink: #e8e4dc;
+  --muted: #6f6c66;
+  --plate-a: #ff2020;
+  --plate-b: #2060ff;
+  --plate-blend: screen;
+  --flash: #0a0a0a;
+  --grain-opacity: 0.25;
+  --grain-filter: invert(1);
+  color-scheme: dark;
+}
+
 * {
   padding: 0;
   margin: 0;
@@ -13,12 +76,18 @@ html {
 body {
   height: 100vh;
   height: 100dvh;
-  background-color: #e8e4dc;
-  color: #0a0a0a;
+  background-color: var(--paper);
+  color: var(--ink);
   overflow: hidden;
 }
 
+/* First frame is black when the intro is about to play (class set in
+   index.html, removed once the app mounts) */
+.intro-pending body {
+  background-color: #000;
+}
+
 ::selection {
-  background: #0a0a0a;
-  color: #e8e4dc;
+  background: var(--ink);
+  color: var(--paper);
 }

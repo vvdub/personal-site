@@ -25,7 +25,8 @@
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.4;
+  opacity: var(--grain-opacity);
+  filter: var(--grain-filter);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 256px 256px;
@@ -39,7 +40,7 @@
   justify-content: space-between;
   align-items: center;
   padding-bottom: 2rem;
-  border-bottom: 1px solid #0a0a0a;
+  border-bottom: 1px solid var(--ink);
 }
 
 .topline-logo-btn {
@@ -51,7 +52,7 @@
 }
 
 .topline-logo {
-  color: #0a0a0a;
+  color: var(--ink);
   transition: transform 0.2s ease;
 }
 
@@ -61,16 +62,18 @@
 
 .topline-logo-btn:focus-visible,
 .links a:focus-visible {
-  outline: 2px solid #0a0a0a;
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
 
 .topline-label {
+  cursor: default;
+  white-space: pre;
   font-family: 'Space Mono', monospace;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #0a0a0a;
+  color: var(--ink);
 }
 
 /* ---- main content ---- */
@@ -80,11 +83,14 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 4rem 0;
+  min-height: 0;
+  padding: clamp(1rem, 4vh, 4rem) 0;
 }
 
 .name-block {
-  overflow: hidden;
+  /* clip the slide-up reveal vertically, but leave room either side for the
+     colour plates to slip out past the ink */
+  clip-path: inset(0 -2rem);
 }
 
 .name {
@@ -92,10 +98,15 @@
   font-weight: 400;
   line-height: 0.88;
   letter-spacing: -0.02em;
-  font-size: clamp(5rem, 18vw, 16rem);
-  color: #0a0a0a;
+  /* capped by height too, so the footer stays on screen on short laptops */
+  font-size: clamp(5rem, min(18vw, 22vh), 16rem);
+  color: var(--ink);
   position: relative;
   cursor: default;
+  /* pointer parallax, driven from GhostName */
+  --drift-x: 0px;
+  --drift-y: 0px;
+  --drift-ink: 0;
 }
 
 /* Ink plates — magenta and cyan sit dead-on behind the black plate,
@@ -108,17 +119,17 @@
 .name-plate--cyan {
   position: absolute;
   inset: 0;
-  opacity: 0;
+  opacity: calc(var(--drift-ink) * 0.85);
   pointer-events: none;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--plate-blend);
 }
 
 .name-plate--magenta {
-  color: #e6007e;
+  color: var(--plate-a);
 }
 
 .name-plate--cyan {
-  color: #0092d0;
+  color: var(--plate-b);
 }
 
 .name--ghost .name-plate--magenta,
@@ -164,7 +175,7 @@
 .rule {
   width: 60px;
   height: 2px;
-  background: #0a0a0a;
+  background: var(--ink);
   margin: 2.5rem 0 2rem;
 }
 
@@ -192,7 +203,7 @@
   font-size: clamp(0.875rem, 1.5vw, 1.125rem);
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: #0a0a0a;
+  color: var(--ink);
 }
 
 /* links */
@@ -214,7 +225,7 @@
   font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #0a0a0a;
+  color: var(--ink);
   text-decoration: none;
   position: relative;
   padding-bottom: 2px;
@@ -227,7 +238,7 @@
   bottom: 0;
   width: 0;
   height: 1px;
-  background: #0a0a0a;
+  background: var(--ink);
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -235,10 +246,22 @@
   width: 100%;
 }
 
+/* Shortcut brackets — [L]inkedIn — only where there's a keyboard to use them */
+.key-bracket {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key-bracket {
+    display: inline;
+    color: var(--muted);
+  }
+}
+
 .link-sep {
   font-family: 'Space Mono', monospace;
   font-size: 0.75rem;
-  color: #999;
+  color: var(--muted);
   user-select: none;
 }
 
@@ -255,7 +278,25 @@
   align-items: baseline;
   gap: 1.5rem;
   padding-top: 2rem;
-  border-top: 1px solid #0a0a0a;
+  border-top: 1px solid var(--ink);
+}
+
+.bottomline-edition {
+  margin-right: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.bottomline-edition:hover {
+  color: var(--ink);
+}
+
+.bottomline-edition:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
 }
 
 .bottomline-mark {
@@ -263,7 +304,37 @@
   font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #999;
+  color: var(--muted);
+}
+
+/* ---- arriving from the intro ----
+   The name is already in place (the intro flew it here), so it doesn't
+   animate; everything else develops around it. */
+
+.page--landed .name-line {
+  animation: none;
+}
+
+.page--landed .topline,
+.page--landed .bottomline {
+  animation: fade 0.7s ease 0.15s both;
+}
+
+.page--landed .rule {
+  animation-delay: 0.1s;
+}
+
+.page--landed .meta {
+  animation-delay: 0.25s;
+}
+
+.page--landed .links {
+  animation-delay: 0.4s;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ---- reduced motion ---- */

@@ -1,4 +1,6 @@
+import { REPLAY_KEY } from '../../constants/links'
 import { BracketLogo } from './BracketLogo'
+import { BinaryLabel } from './BinaryLabel'
 
 export function Header({ onReplay }: { onReplay: () => void }) {
   return (
@@ -7,11 +9,12 @@ export function Header({ onReplay }: { onReplay: () => void }) {
         className="topline-logo-btn"
         onClick={onReplay}
         aria-label="Replay intro"
-        title="Replay intro"
+        aria-keyshortcuts={REPLAY_KEY}
+        title={`Replay intro, with sound (${REPLAY_KEY.toUpperCase()})`}
       >
         <BracketLogo />
       </button>
-      <span className="topline-label">01000100 01010000</span>
+      <BinaryLabel />
     </header>
   )
 }

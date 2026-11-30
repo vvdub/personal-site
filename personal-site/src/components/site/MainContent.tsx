@@ -1,10 +1,13 @@
+import { Fragment } from 'react'
+import { LINKS } from '../../constants/links'
 import { GhostName } from './GhostName'
+import { KeyLabel } from './KeyLabel'
 
-export function MainContent() {
+export function MainContent({ landings }: { landings: number }) {
   return (
     <main className="content">
       <div className="name-block">
-        <GhostName />
+        <GhostName landings={landings} />
       </div>
 
       <div className="rule" />
@@ -14,17 +17,19 @@ export function MainContent() {
       </div>
 
       <nav className="links">
-        <a href="https://www.linkedin.com/in/dustenpeterson/" target="_blank" rel="noopener noreferrer">
-          LinkedIn
-        </a>
-        <span className="link-sep">/</span>
-        <a href="https://github.com/vvdub" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-        <span className="link-sep">/</span>
-        <a href="mailto:dustenpeterson@gmail.com">
-          Mail
-        </a>
+        {LINKS.map((link, i) => (
+          <Fragment key={link.key}>
+            {i > 0 && <span className="link-sep" aria-hidden="true">/</span>}
+            <a
+              href={link.href}
+              aria-label={link.label}
+              aria-keyshortcuts={link.key}
+              {...(link.external && { target: '_blank', rel: 'me noopener noreferrer' })}
+            >
+              <KeyLabel label={link.label} />
+            </a>
+          </Fragment>
+        ))}
       </nav>
     </main>
   )

@@ -9,32 +9,37 @@
   z-index: 9999;
   overflow: hidden;
   cursor: pointer;
-  will-change: transform;
 }
 
-.intro--flash {
-  animation: flash-explode 0.6s ease-out forwards;
+/* Landing: hard cut from the black warp to white, cooling to paper while
+   the name (now ink) flies to its place on the page */
+.intro--land {
+  cursor: default;
+  background: var(--paper);
+  animation: land-cool 0.6s ease-out both;
 }
 
-@keyframes flash-explode {
-  0% {
-    background: #000;
-    filter: brightness(1);
-  }
-  15% {
-    background: #fff;
-    filter: brightness(3);
-  }
-  40% {
-    background: #fff;
-    filter: brightness(2);
-  }
-  100% {
-    background: #e8e4dc;
-    filter: brightness(1);
-    opacity: 0;
-    pointer-events: none;
-  }
+@keyframes land-cool {
+  from { background: var(--flash); }
+  to { background: var(--paper); }
+}
+
+.intro--land .glitch-name--main {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* Same grain the page wears, faded in over the name so the swap to the
+   real page is invisible */
+.intro .intro-grain {
+  position: absolute;
+  z-index: 30;
+  opacity: 0;
+  animation: grain-in 0.6s ease-out forwards;
+}
+
+@keyframes grain-in {
+  to { opacity: var(--grain-opacity); }
 }
 
 .warp-canvas {
@@ -107,14 +112,18 @@
   position: absolute;
   text-align: center;
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(5rem, 18vw, 16rem);
+  font-size: clamp(5rem, min(18vw, 22vh), 16rem);
   line-height: 0.88;
-  letter-spacing: -0.01em;
+  /* size + tracking mirror .name so the landing is a pure translate */
+  letter-spacing: -0.02em;
   will-change: transform;
 }
 
 .glitch-name-line {
   display: block;
+  /* shrink-wrap each line so its box is the glyphs, for measuring the landing */
+  width: fit-content;
+  margin-inline: auto;
   will-change: transform;
   transition: none;
 }
@@ -139,44 +148,6 @@
   will-change: transform;
 }
 
-.bpm-counter {
-  position: absolute;
-  bottom: 14%;
-  right: 8%;
-  z-index: 20;
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  animation: bpm-enter 0.3s ease both;
-  will-change: transform;
-}
-
-.bpm-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(4rem, 12vw, 10rem);
-  color: #fff;
-  line-height: 1;
-  animation: bpm-throb 0.12s ease infinite alternate;
-}
-
-.bpm-label {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.35);
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-}
-
-@keyframes bpm-enter {
-  from { opacity: 0; transform: scale(0.7); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes bpm-throb {
-  from { opacity: 0.65; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1.02); }
-}
-
 .intro-skip {
   position: absolute;
   bottom: 1.5rem;
@@ -198,11 +169,6 @@
 
 /* ---- responsive ---- */
 @media (max-width: 768px) {
-  .bpm-counter {
-    right: 5%;
-    bottom: 20%;
-  }
-
   .glitch-name {
     font-size: clamp(3.5rem, 14vw, 8rem);
   }
@@ -210,6 +176,6 @@
 
 @media (max-width: 480px) {
   .glitch-name {
-    font-size: clamp(3rem, 13vw, 5rem);
+    font-size: clamp(2.75rem, 13vw, 5rem);
   }
 }

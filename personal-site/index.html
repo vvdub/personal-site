@@ -1,21 +1,111 @@
 <!doctype html>
+<!--
+  Hello. You're reading the source, so:
+
+  - No trackers, no analytics, no third-party requests.
+  - The intro's soundtrack is synthesised in the browser (src/helpers/sound.ts).
+  - Keys: L, G, M open the links. R replays the intro. E flips the edition.
+  - The rest is at https://github.com/vvdub/personal-site
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Dusten Peterson — building software, end to end." />
+    <title>Dusten Peterson — Building software, end to end.</title>
+    <meta name="description" content="Dusten Peterson builds software, end to end. Find him on LinkedIn and GitHub, or get in touch by email." />
+    <meta name="author" content="Dusten Peterson" />
+    <link rel="canonical" href="https://dustenpeterson.com/" />
     <meta name="theme-color" content="#e8e4dc" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / social cards -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Dusten Peterson" />
     <meta property="og:title" content="Dusten Peterson" />
     <meta property="og:description" content="Building software, end to end." />
-    <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <title>Dusten Peterson</title>
+    <meta property="og:url" content="https://dustenpeterson.com/" />
+    <meta property="og:image" content="https://dustenpeterson.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dusten Peterson — Building software, end to end." />
+    <meta property="profile:first_name" content="Dusten" />
+    <meta property="profile:last_name" content="Peterson" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dusten Peterson" />
+    <meta name="twitter:description" content="Building software, end to end." />
+    <meta name="twitter:image" content="https://dustenpeterson.com/og.jpg" />
+
+    <!-- Tells search engines who this page is about and which profiles are the same person -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://dustenpeterson.com/",
+        "name": "Dusten Peterson",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://dustenpeterson.com/#person",
+          "name": "Dusten Peterson",
+          "givenName": "Dusten",
+          "familyName": "Peterson",
+          "url": "https://dustenpeterson.com/",
+          "image": "https://dustenpeterson.com/og.jpg",
+          "description": "Building software, end to end.",
+          "sameAs": [
+            "https://www.linkedin.com/in/dustenpeterson/",
+            "https://github.com/vvdub"
+          ]
+        }
+      }
+    </script>
+
+    <link rel="preload" href="/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Runs before first paint:
+         - .js hides the static markup in #root (the real content for
+           crawlers and no-JS visitors) until React replaces it
+         - night edition after dark, by the visitor's clock (see useEdition)
+         - black first frame when the intro is about to play -->
+    <script>
+      (function () {
+        var root = document.documentElement
+        root.classList.add('js')
+        var edition = null, seen = false
+        try {
+          edition = sessionStorage.getItem('edition')
+          seen = sessionStorage.getItem('intro-seen') === '1'
+        } catch (e) {}
+        if (edition !== 'day' && edition !== 'night') {
+          var hour = new Date().getHours()
+          edition = hour >= 19 || hour < 6 ? 'night' : 'day'
+        }
+        root.dataset.edition = edition
+        if (edition === 'night') document.querySelector('meta[name="theme-color"]').content = '#0a0a0a'
+        if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-pending')
+      })()
+    </script>
+    <style>
+      .js .static { visibility: hidden; }
+      .static { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 2rem 3rem; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 0.15em; }
+      .static h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(3.5rem, 18vw, 16rem); line-height: 0.88; letter-spacing: -0.02em; }
+      .static p { margin: 2rem 0; }
+      .static a { color: inherit; margin-right: 1.5rem; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="static">
+        <h1>Dusten Peterson</h1>
+        <p>Building software, end to end.</p>
+        <nav>
+          <a href="https://www.linkedin.com/in/dustenpeterson/" rel="me">LinkedIn</a>
+          <a href="https://github.com/vvdub" rel="me">GitHub</a>
+          <a href="mailto:dustenpeterson@gmail.com">Mail</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

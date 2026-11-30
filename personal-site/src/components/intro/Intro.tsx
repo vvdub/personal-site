@@ -1,89 +1,102 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { TOTAL_WARP_MS, FLASH_AT_MS, COMPLETE_AT_MS } from '../../constants'
+import { TOTAL_WARP_MS, LAND_MS } from '../../constants'
+import { warpIntensity } from '../../helpers/warp'
 import { WarpCanvas } from './WarpCanvas'
 import { GlitchName } from './GlitchName'
 import { GlitchBars } from './GlitchBars'
-import { BpmCounter } from './BpmCounter'
 import './Intro.css'
 
-export function Intro({ onComplete }: { onComplete: () => void }) {
+/**
+ * Two phases:
+ *  - warp: everything ramps with `intensity` (0 → 1)
+ *  - land: hard cut to paper; the name itself turns to ink and flies to
+ *    exactly where the page's <h1> sits, so the handoff to the real page
+ *    is one continuous object rather than a cut.
+ */
+export function Intro({ onLand, onComplete }: { onLand?: () => void; onComplete: () => void }) {
   const [intensity, setIntensity] = useState(0)
-  const [phase, setPhase] = useState<'warp' | 'flash' | 'done'>('warp')
-  const startRef = useRef(0)
+  const [phase, setPhase] = useState<'warp' | 'land'>('warp')
   const animRef = useRef(0)
 
   useEffect(() => {
-    startRef.current = performance.now()
+    const start = performance.now()
 
     const tick = () => {
-      const elapsed = performance.now() - startRef.current
+      const t = (performance.now() - start) / TOTAL_WARP_MS
 
-      if (elapsed < TOTAL_WARP_MS) {
-        const t = elapsed / TOTAL_WARP_MS
-        let i: number
-        if (t < 0.3) {
-          i = (t / 0.3) * 0.15
-        } else if (t < 0.8) {
-          const mid = (t - 0.3) / 0.5
-          i = 0.15 + mid * mid * 0.65
-        } else {
-          const end = (t - 0.8) / 0.2
-          i = 0.8 + end * 0.2
-        }
-        setIntensity(i)
-        animRef.current = requestAnimationFrame(tick)
-      } else if (elapsed < FLASH_AT_MS + 100) {
+      if (t >= 1) {
         setIntensity(1)
-        setPhase('flash')
-        animRef.current = requestAnimationFrame(tick)
-      } else if (elapsed >= COMPLETE_AT_MS) {
-        setIntensity(-1)
-        setPhase('done')
-        onComplete()
-      } else {
-        animRef.current = requestAnimationFrame(tick)
+        setPhase('land')
+        return
       }
+
+      setIntensity(warpIntensity(t))
+      animRef.current = requestAnimationFrame(tick)
     }
 
     animRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(animRef.current)
-  }, [onComplete])
+  }, [])
 
+  const landing = phase === 'land'
+
+  useEffect(() => {
+    if (!landing) return
+    onLand?.()
+    const id = window.setTimeout(onComplete, LAND_MS)
+    return () => clearTimeout(id)
+  }, [landing, onLand, onComplete])
+
+  // First skip jumps to the landing; a second one finishes it outright.
   const handleSkip = useCallback(() => {
+    if (landing) {
+      onComplete()
+      return
+    }
     cancelAnimationFrame(animRef.current)
-    setIntensity(-1)
-    setPhase('done')
-    onComplete()
-  }, [onComplete])
+    setPhase('land')
+  }, [landing, onComplete])
 
-  if (phase === 'done') return null
-
-  const scanOpacity = Math.min(intensity * 0.8, 0.5)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        handleSkip()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [handleSkip])
 
   return (
     <div
-      className={`intro ${phase === 'flash' ? 'intro--flash' : ''}`}
+      className={`intro ${landing ? 'intro--land' : ''}`}
       onClick={handleSkip}
     >
-      <WarpCanvas intensity={intensity} />
+      {!landing && (
+        <>
+          <WarpCanvas intensity={intensity} />
+          <div
+            className="intro-scanlines"
+            style={{ opacity: Math.min(intensity * 0.8, 0.5) }}
+          />
+          <GlitchBars intensity={intensity} />
+        </>
+      )}
 
-      <div
-        className="intro-scanlines"
-        style={{ opacity: scanOpacity }}
-      />
+      <GlitchName intensity={intensity} landing={landing} />
 
-      <GlitchBars intensity={intensity} />
+      {!landing && (
+        <>
+          <div
+            className="intro-noise"
+            style={{ opacity: 0.03 + intensity * 0.08 }}
+          />
+          <div className="intro-skip">click to skip</div>
+        </>
+      )}
 
-      <GlitchName intensity={intensity} />
-
-      <BpmCounter intensity={intensity} />
-
-      <div
-        className="intro-noise"
-        style={{ opacity: 0.03 + intensity * 0.08 }}
-      />
-
-      <div className="intro-skip">click to skip</div>
+      {landing && <div className="grain intro-grain" />}
     </div>
   )
 }

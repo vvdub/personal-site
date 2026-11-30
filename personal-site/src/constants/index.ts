@@ -25,10 +25,6 @@ export const MAX_DEPTH = 1500
 export const CODE_PARTICLE_COUNT = 40
 
 // Intro timing (ms)
-export const TOTAL_WARP_MS = 4800
-export const FLASH_AT_MS = 4800
-export const COMPLETE_AT_MS = 5400
-
-// BPM
-export const BPM_INITIAL = 128
-export const BPM_MAX = 180
+export const TOTAL_WARP_MS = 2600
+// Name flies from the intro to its place on the page
+export const LAND_MS = 900
